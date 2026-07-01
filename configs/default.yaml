@@ -1,0 +1,68 @@
+# VLA Navigation — default config
+# Override individual keys on the command line:
+#   python evaluate.py env=simple_grid policy.prompt_style=concise
+
+env:
+  # "simple_grid" (no install needed) | "habitat" (requires habitat-sim)
+  type: simple_grid
+  max_steps: 200
+
+  # --- Habitat-specific (only used when type=habitat) ---
+  habitat:
+    # habitat-lab 0.3.x PACKAGED config name (not a file in this repo); the wrapper
+    # loads it and applies the overrides below. See vla_nav/envs/habitat_env.py.
+    config_path: benchmark/nav/objectnav/objectnav_hm3d.yaml
+    split: val_mini        # val_mini for quick testing; val for full eval
+    hfov: 79               # keep in sync with policy.planner.fov_deg
+    turn_angle: 30         # keep in sync with policy.planner.turn_angle_deg
+    forward_step: 0.25     # keep in sync with policy.planner.step_size_m
+    rgb_hw: [480, 640]
+
+  # --- SimpleGrid-specific ---
+  simple_grid:
+    render_display: false  # set true to pop up a pygame window
+
+policy:
+  type: planner            # "planner" (v2, recommended) | "vlm" (reactive baseline) | "random" | "forward"
+
+  # --- v2 hierarchical planner (Pillars 1-5): the "best achievable" baseline ---
+  planner:
+    model_path: /home/liuzonghao/pretrained_models/Qwen2.5-VL-7B-Instruct
+    device: cuda:0
+    attn_implementation: sdpa
+    max_new_tokens: 160
+    # geometry — MUST match the env (Habitat defaults shown; SimpleGrid is plumbing-only)
+    fov_deg: 79.0
+    turn_angle_deg: 30.0
+    step_size_m: 0.25
+    reach_m: 1.5             # max distance one subgoal commits to before re-checking
+    look_deg: 60.0          # reorientation ("turn to look") candidate angle
+    max_forward_steps: 6
+    # perception (Pillar 3) — depth is OPTIONAL; planner runs on VLM alone if disabled
+    use_depth: true         # Depth Anything V2 (downloads on first use); false = VLM-only
+    use_map_thumbnail: false  # also feed the top-down map image to the VLM
+    n_bins: 5
+    feasible_thresh: 0.25   # min clearance for a forward candidate to be offered
+    stop_min_prox: 0.55     # STOP gated: centre must be at least this near (Pillar 5)
+    history_len: 8
+
+  # --- v1 reactive baseline (kept for ablation / comparison) ---
+  vlm:
+    model_path: /home/liuzonghao/pretrained_models/Qwen2.5-VL-7B-Instruct
+    prompt_style: cot      # "concise" | "cot" | "visual"
+    use_arrow_overlay: true
+    device: cuda:0
+    max_new_tokens: 192      # CoT needs room to reach the final action line; concise can use ~16
+    history_len: 8
+    image_size: [480, 480]
+    attn_implementation: sdpa    # sdpa works on RTX 5090; flash_attention_2 needs recompile for CC 12.0
+
+eval:
+  num_episodes: 20
+  save_dir: results/run_001
+  verbose: true
+  stuck_window: 8          # inject corrective action if same action repeated N times
+
+logging:
+  level: INFO
+  file: results/run_001/eval.log

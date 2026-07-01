@@ -1,0 +1,8 @@
+# VGGT 测试所需依赖 (torch / huggingface_hub / safetensors 你的 qwen 环境已具备)
+# VGGT 本体 (包含 vggt.models / vggt.utils)；需联网安装
+vggt @ git+https://github.com/facebookresearch/vggt.git
+# 点云导出
+trimesh>=4.0
+# 深度可视化 (通常已装)
+Pillow
+# einops / 其他由 vggt 自动拉取

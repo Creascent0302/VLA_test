@@ -1,0 +1,20 @@
+# Core — already installed in qwen env
+torch>=2.0.0
+torchvision
+transformers>=4.45.0
+qwen-vl-utils
+pillow
+opencv-python
+pygame>=2.0.0
+numpy>=1.24.0
+pyyaml
+
+# Optional — significant inference speedup (install separately if not present)
+# flash-attn>=2.0  (already present as .whl in home dir)
+
+# Habitat (install separately via conda, see scripts/install_habitat.sh)
+# habitat-sim==0.3.1
+# habitat-lab==0.3.1
+
+# Future: ROS2 deployment
+# rclpy  (install via rosdep, not pip)

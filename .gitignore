@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Project outputs / data / weights (regenerated, not source)
+results/
+data/
+checkpoints/
+vggt_test/outputs/
+*.ply
+*.glb
+*.npz
+
+# Env / editor
+.venv/
+.vscode/
+.idea/
